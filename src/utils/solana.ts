@@ -1,6 +1,3 @@
-// Solana Video NFT Platform - Client SDK
-// This file provides TypeScript interfaces and functions to interact with the Rust program
-
 import { 
   Connection, 
   PublicKey, 
@@ -10,23 +7,19 @@ import {
   TransactionInstruction,
 } from '@solana/web3.js';
 
-// Program ID - Update this after deploying your program
 export const PROGRAM_ID = new PublicKey('11111111111111111111111111111112');
 
-// Constants from Rust program
 export const MAX_VIDEOS_PER_TRANSACTION = 30;
-export const WHITELIST_PRICE_LAMPORTS = 5_000_000; // $5 worth of SOL
-export const REGULAR_PRICE_LAMPORTS = 10_000_000; // $10 worth of SOL
+export const WHITELIST_PRICE_LAMPORTS = 5_000_000;
+export const REGULAR_PRICE_LAMPORTS = 10_000_000;
 export const TOP_VIDEOS_COUNT = 10;
 
-// PDA Seeds (must match Rust program)
 export const PLATFORM_SEED = 'platform';
 export const WHITELIST_SEED = 'whitelist';
 export const VAULT_SEED = 'vault';
 export const VIDEO_SEED = 'video';
 export const TOP_VIDEOS_SEED = 'top_videos';
 
-// TypeScript interfaces for account data
 export interface PlatformData {
   owner: PublicKey;
   totalVideos: number;
@@ -58,14 +51,12 @@ export interface WhitelistData {
   users: Map<string, boolean>;
 }
 
-// Wallet interface (simplified)
 export interface WalletInterface {
   publicKey: PublicKey | null;
   signTransaction?: (transaction: Transaction) => Promise<Transaction>;
   signAllTransactions?: (transactions: Transaction[]) => Promise<Transaction[]>;
 }
 
-// Main class for interacting with the Solana program
 export class SolanaVideoNFTPlatform {
   private connection: Connection;
   private programId: PublicKey;
@@ -75,7 +66,6 @@ export class SolanaVideoNFTPlatform {
     this.programId = programId;
   }
 
-  // Helper function to derive PDAs
   static findProgramAddress(seeds: (string | Buffer | Uint8Array)[], programId: PublicKey): [PublicKey, number] {
     const seedBuffers = seeds.map(seed => {
       if (typeof seed === 'string') return Buffer.from(seed);
@@ -84,34 +74,28 @@ export class SolanaVideoNFTPlatform {
     return PublicKey.findProgramAddressSync(seedBuffers, programId);
   }
 
-  // Get Platform PDA
   getPlatformPDA(): [PublicKey, number] {
     return SolanaVideoNFTPlatform.findProgramAddress([PLATFORM_SEED], this.programId);
   }
 
-  // Get Whitelist PDA
   getWhitelistPDA(): [PublicKey, number] {
     return SolanaVideoNFTPlatform.findProgramAddress([WHITELIST_SEED], this.programId);
   }
 
-  // Get Vault PDA
   getVaultPDA(): [PublicKey, number] {
     return SolanaVideoNFTPlatform.findProgramAddress([VAULT_SEED], this.programId);
   }
 
-  // Get Video PDA
   getVideoPDA(videoId: number): [PublicKey, number] {
     const videoIdBuffer = Buffer.alloc(4);
     videoIdBuffer.writeUInt32LE(videoId, 0);
     return SolanaVideoNFTPlatform.findProgramAddress([VIDEO_SEED, videoIdBuffer], this.programId);
   }
 
-  // Get Top Videos PDA
   getTopVideosPDA(): [PublicKey, number] {
     return SolanaVideoNFTPlatform.findProgramAddress([TOP_VIDEOS_SEED], this.programId);
   }
 
-  // Create instruction to initialize platform (owner only)
   createInitializePlatformInstruction(owner: PublicKey): TransactionInstruction {
     const [platformPDA] = this.getPlatformPDA();
     const [vaultPDA] = this.getVaultPDA();
@@ -124,17 +108,16 @@ export class SolanaVideoNFTPlatform {
         { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
       ],
       programId: this.programId,
-      data: Buffer.from([0]), // Instruction discriminator
+      data: Buffer.from([0]),
     });
   }
 
-  // Create instruction to add user to whitelist
   createAddToWhitelistInstruction(owner: PublicKey, userToAdd: PublicKey): TransactionInstruction {
     const [platformPDA] = this.getPlatformPDA();
     const [whitelistPDA] = this.getWhitelistPDA();
 
     const data = Buffer.concat([
-      Buffer.from([1]), // Instruction discriminator
+      Buffer.from([1]),
       userToAdd.toBuffer(),
     ]);
 
@@ -150,7 +133,6 @@ export class SolanaVideoNFTPlatform {
     });
   }
 
-  // Create instruction to create video
   createVideoInstruction(
     creator: PublicKey,
     videoId: number,
@@ -164,7 +146,6 @@ export class SolanaVideoNFTPlatform {
     const [videoPDA] = this.getVideoPDA(videoId);
     const [platformPDA] = this.getPlatformPDA();
 
-    // Encode instruction data
     const videoIdBuffer = Buffer.alloc(4);
     videoIdBuffer.writeUInt32LE(videoId, 0);
     
@@ -175,7 +156,7 @@ export class SolanaVideoNFTPlatform {
     royaltyBuffer.writeUInt16LE(royaltyPercentage, 0);
 
     const data = Buffer.concat([
-      Buffer.from([3]), // Instruction discriminator
+      Buffer.from([3]),
       videoIdBuffer,
       maxSupplyBuffer,
       Buffer.from([ipfsHash.length]),
@@ -201,7 +182,6 @@ export class SolanaVideoNFTPlatform {
     });
   }
 
-  // Create instruction for batch minting
   createMintBatchInstruction(
     minter: PublicKey,
     videoIds: number[],
@@ -219,7 +199,6 @@ export class SolanaVideoNFTPlatform {
     const [topVideosPDA] = this.getTopVideosPDA();
     const [vaultPDA] = this.getVaultPDA();
 
-    // Encode video IDs and quantities
     const videoIdsBuffer = Buffer.concat(
       videoIds.map(id => {
         const buf = Buffer.alloc(4);
@@ -237,8 +216,8 @@ export class SolanaVideoNFTPlatform {
     );
 
     const data = Buffer.concat([
-      Buffer.from([4]), // Instruction discriminator
-      Buffer.from([videoIds.length]), // Array length
+      Buffer.from([4]),
+      Buffer.from([videoIds.length]),
       videoIdsBuffer,
       quantitiesBuffer,
     ]);
@@ -257,7 +236,6 @@ export class SolanaVideoNFTPlatform {
     });
   }
 
-  // Create instruction to withdraw funds
   createWithdrawFundsInstruction(owner: PublicKey, amount: number): TransactionInstruction {
     const [platformPDA] = this.getPlatformPDA();
     const [vaultPDA] = this.getVaultPDA();
@@ -266,7 +244,7 @@ export class SolanaVideoNFTPlatform {
     amountBuffer.writeBigUInt64LE(BigInt(amount), 0);
 
     const data = Buffer.concat([
-      Buffer.from([5]), // Instruction discriminator
+      Buffer.from([5]),
       amountBuffer,
     ]);
 
@@ -282,7 +260,6 @@ export class SolanaVideoNFTPlatform {
     });
   }
 
-  // High-level transaction builders
   async buildInitializePlatformTransaction(owner: PublicKey): Promise<Transaction> {
     const instruction = this.createInitializePlatformInstruction(owner);
     const transaction = new Transaction().add(instruction);
@@ -338,7 +315,6 @@ export class SolanaVideoNFTPlatform {
     return transaction;
   }
 
-  // Account data fetchers (simplified - in production use proper deserialization)
   async getPlatformData(): Promise<PlatformData | null> {
     try {
       const [platformPDA] = this.getPlatformPDA();
@@ -346,8 +322,6 @@ export class SolanaVideoNFTPlatform {
       
       if (!accountInfo) return null;
       
-      // This is a simplified deserialization
-      // In production, you'd use proper Borsh deserialization
       return {
         owner: new PublicKey('11111111111111111111111111111112'),
         totalVideos: 0,
@@ -367,8 +341,7 @@ export class SolanaVideoNFTPlatform {
       
       if (!accountInfo) return false;
       
-      // Simplified check - in production, deserialize the BTreeMap
-      return false; // Placeholder
+      return false;
     } catch (error) {
       console.error('Error checking whitelist status:', error);
       return false;
@@ -382,7 +355,6 @@ export class SolanaVideoNFTPlatform {
       
       if (!accountInfo) return null;
       
-      // Simplified deserialization
       return {
         videoId,
         maxSupply: 1000,
@@ -409,7 +381,6 @@ export class SolanaVideoNFTPlatform {
       
       if (!accountInfo) return [];
       
-      // Simplified - return mock data
       return [
         { videoId: 1, totalRevenue: 1000, mintCount: 100 },
         { videoId: 2, totalRevenue: 800, mintCount: 80 },
@@ -421,7 +392,6 @@ export class SolanaVideoNFTPlatform {
     }
   }
 
-  // Utility functions
   calculateMintCost(quantities: number[], isWhitelisted: boolean): number {
     const totalQuantity = quantities.reduce((sum, qty) => sum + qty, 0);
     const pricePerCopy = isWhitelisted ? WHITELIST_PRICE_LAMPORTS : REGULAR_PRICE_LAMPORTS;
@@ -437,7 +407,6 @@ export class SolanaVideoNFTPlatform {
   }
 }
 
-// Factory function to create a platform instance
 export function createSolanaVideoNFTPlatform(
   rpcUrl: string = 'https://api.devnet.solana.com'
 ): SolanaVideoNFTPlatform {
@@ -445,7 +414,6 @@ export function createSolanaVideoNFTPlatform(
   return new SolanaVideoNFTPlatform(connection);
 }
 
-// Export connection helper
 export function createConnection(network: 'devnet' | 'testnet' | 'mainnet-beta' = 'devnet'): Connection {
   const endpoints = {
     devnet: 'https://api.devnet.solana.com',
@@ -455,345 +423,3 @@ export function createConnection(network: 'devnet' | 'testnet' | 'mainnet-beta' 
   
   return new Connection(endpoints[network], 'confirmed');
 }
-  name: string;
-  instructions: any[];
-  accounts: any[];
-  events: any[];
-  errors: any[];
-}
-
-// Account types
-export interface PlatformAccount {
-  owner: PublicKey;
-  totalVideos: number;
-  vaultBalance: BN;
-  bump: number;
-}
-
-export interface VideoAccount {
-  videoId: number;
-  maxSupply: number;
-  currentSupply: number;
-  ipfsHash: string;
-  name: string;
-  symbol: string;
-  uri: string;
-  creator: PublicKey;
-  royaltyPercentage: number;
-  totalRevenue: BN;
-  bump: number;
-}
-
-export interface WhitelistAccount {
-  users: Map<string, boolean>;
-}
-
-export interface TopVideo {
-  videoId: number;
-  totalRevenue: BN;
-  mintCount: number;
-}
-
-export interface TopVideosAccount {
-  videos: TopVideo[];
-}
-
-// Constants from the program
-export const MAX_VIDEOS_PER_TRANSACTION = 30;
-export const WHITELIST_PRICE_SOL = 0.005; // $5 worth of SOL
-export const REGULAR_PRICE_SOL = 0.01; // $10 worth of SOL
-
-export class SolanaService {
-  private connection: Connection;
-  private program: Program<VideoNftPlatformIdl> | null = null;
-
-  constructor(rpcUrl: string = 'https://api.devnet.solana.com') {
-    this.connection = new Connection(rpcUrl, 'confirmed');
-  }
-
-  async initializeProgram(wallet: WalletContextState) {
-    if (!wallet.publicKey || !wallet.signTransaction) {
-      throw new Error('Wallet not connected');
-    }
-
-    const provider = new AnchorProvider(
-      this.connection,
-      wallet as any,
-      AnchorProvider.defaultOptions()
-    );
-
-    // You would load your actual IDL here
-    // this.program = new Program(idl, PROGRAM_ID, provider);
-  }
-
-  // Utility functions for PDAs
-  getPlatformPDA(): [PublicKey, number] {
-    return PublicKey.findProgramAddressSync(
-      [Buffer.from('platform')],
-      PROGRAM_ID
-    );
-  }
-
-  getWhitelistPDA(): [PublicKey, number] {
-    return PublicKey.findProgramAddressSync(
-      [Buffer.from('whitelist')],
-      PROGRAM_ID
-    );
-  }
-
-  getVideoPDA(videoId: number): [PublicKey, number] {
-    return PublicKey.findProgramAddressSync(
-      [Buffer.from('video'), new BN(videoId).toArrayLike(Buffer, 'le', 4)],
-      PROGRAM_ID
-    );
-  }
-
-  getVaultPDA(): [PublicKey, number] {
-    return PublicKey.findProgramAddressSync(
-      [Buffer.from('vault')],
-      PROGRAM_ID
-    );
-  }
-
-  getTopVideosPDA(): [PublicKey, number] {
-    return PublicKey.findProgramAddressSync(
-      [Buffer.from('top_videos')],
-      PROGRAM_ID
-    );
-  }
-
-  // Program instruction builders
-  async initializePlatform(wallet: WalletContextState): Promise<Transaction> {
-    if (!wallet.publicKey) throw new Error('Wallet not connected');
-
-    const [platformPDA] = this.getPlatformPDA();
-    const [vaultPDA] = this.getVaultPDA();
-
-    const instruction = SystemProgram.createAccount({
-      fromPubkey: wallet.publicKey,
-      newAccountPubkey: platformPDA,
-      lamports: await this.connection.getMinimumBalanceForRentExemption(200),
-      space: 200,
-      programId: PROGRAM_ID,
-    });
-
-    const transaction = new Transaction().add(instruction);
-    return transaction;
-  }
-
-  async createVideo(
-    wallet: WalletContextState,
-    videoId: number,
-    maxSupply: number,
-    ipfsHash: string,
-    name: string,
-    symbol: string,
-    uri: string,
-    royaltyPercentage: number
-  ): Promise<Transaction> {
-    if (!wallet.publicKey) throw new Error('Wallet not connected');
-
-    const [videoPDA] = this.getVideoPDA(videoId);
-    const [platformPDA] = this.getPlatformPDA();
-
-    // This is a simplified instruction - you'd use the actual Anchor program
-    const instruction = SystemProgram.createAccount({
-      fromPubkey: wallet.publicKey,
-      newAccountPubkey: videoPDA,
-      lamports: await this.connection.getMinimumBalanceForRentExemption(500),
-      space: 500,
-      programId: PROGRAM_ID,
-    });
-
-    const transaction = new Transaction().add(instruction);
-    return transaction;
-  }
-
-  async mintVideoBatch(
-    wallet: WalletContextState,
-    videoIds: number[],
-    quantities: number[]
-  ): Promise<Transaction> {
-    if (!wallet.publicKey) throw new Error('Wallet not connected');
-    if (videoIds.length > MAX_VIDEOS_PER_TRANSACTION) {
-      throw new Error(`Too many videos in batch (max ${MAX_VIDEOS_PER_TRANSACTION})`);
-    }
-
-    const [platformPDA] = this.getPlatformPDA();
-    const [whitelistPDA] = this.getWhitelistPDA();
-    const [vaultPDA] = this.getVaultPDA();
-    const [topVideosPDA] = this.getTopVideosPDA();
-
-    // Calculate total cost
-    const isWhitelisted = await this.isUserWhitelisted(wallet.publicKey);
-    const pricePerCopy = isWhitelisted ? WHITELIST_PRICE_SOL : REGULAR_PRICE_SOL;
-    const totalQuantity = quantities.reduce((sum, qty) => sum + qty, 0);
-    const totalCost = pricePerCopy * totalQuantity;
-
-    // Transfer instruction to vault
-    const transferInstruction = SystemProgram.transfer({
-      fromPubkey: wallet.publicKey,
-      toPubkey: vaultPDA,
-      lamports: totalCost * LAMPORTS_PER_SOL,
-    });
-
-    const transaction = new Transaction().add(transferInstruction);
-    return transaction;
-  }
-
-  async addToWhitelist(
-    wallet: WalletContextState,
-    userToAdd: PublicKey
-  ): Promise<Transaction> {
-    if (!wallet.publicKey) throw new Error('Wallet not connected');
-
-    const [whitelistPDA] = this.getWhitelistPDA();
-    const [platformPDA] = this.getPlatformPDA();
-
-    // This would be the actual program instruction
-    const instruction = SystemProgram.createAccount({
-      fromPubkey: wallet.publicKey,
-      newAccountPubkey: whitelistPDA,
-      lamports: await this.connection.getMinimumBalanceForRentExemption(1000),
-      space: 1000,
-      programId: PROGRAM_ID,
-    });
-
-    const transaction = new Transaction().add(instruction);
-    return transaction;
-  }
-
-  async withdrawFunds(
-    wallet: WalletContextState,
-    amount: number
-  ): Promise<Transaction> {
-    if (!wallet.publicKey) throw new Error('Wallet not connected');
-
-    const [platformPDA] = this.getPlatformPDA();
-    const [vaultPDA] = this.getVaultPDA();
-
-    // Transfer from vault to owner
-    const instruction = SystemProgram.transfer({
-      fromPubkey: vaultPDA,
-      toPubkey: wallet.publicKey,
-      lamports: amount * LAMPORTS_PER_SOL,
-    });
-
-    const transaction = new Transaction().add(instruction);
-    return transaction;
-  }
-
-  // Query functions
-  async isUserWhitelisted(userPublicKey: PublicKey): Promise<boolean> {
-    try {
-      const [whitelistPDA] = this.getWhitelistPDA();
-      const accountInfo = await this.connection.getAccountInfo(whitelistPDA);
-      
-      if (!accountInfo) return false;
-      
-      // Parse the account data to check if user is whitelisted
-      // This is simplified - you'd use proper deserialization
-      return true; // Placeholder
-    } catch (error) {
-      console.error('Error checking whitelist status:', error);
-      return false;
-    }
-  }
-
-  async getPlatformData(): Promise<PlatformAccount | null> {
-    try {
-      const [platformPDA] = this.getPlatformPDA();
-      const accountInfo = await this.connection.getAccountInfo(platformPDA);
-      
-      if (!accountInfo) return null;
-      
-      // Deserialize account data
-      // This is simplified - you'd use proper deserialization
-      return {
-        owner: new PublicKey('11111111111111111111111111111112'),
-        totalVideos: 0,
-        vaultBalance: new BN(0),
-        bump: 255,
-      };
-    } catch (error) {
-      console.error('Error fetching platform data:', error);
-      return null;
-    }
-  }
-
-  async getVideoData(videoId: number): Promise<VideoAccount | null> {
-    try {
-      const [videoPDA] = this.getVideoPDA(videoId);
-      const accountInfo = await this.connection.getAccountInfo(videoPDA);
-      
-      if (!accountInfo) return null;
-      
-      // Deserialize account data
-      // This is simplified - you'd use proper deserialization
-      return {
-        videoId,
-        maxSupply: 1000,
-        currentSupply: 0,
-        ipfsHash: '',
-        name: 'Sample Video',
-        symbol: 'VID',
-        uri: '',
-        creator: new PublicKey('11111111111111111111111111111112'),
-        royaltyPercentage: 5,
-        totalRevenue: new BN(0),
-        bump: 255,
-      };
-    } catch (error) {
-      console.error('Error fetching video data:', error);
-      return null;
-    }
-  }
-
-  async getTopVideos(): Promise<TopVideo[]> {
-    try {
-      const [topVideosPDA] = this.getTopVideosPDA();
-      const accountInfo = await this.connection.getAccountInfo(topVideosPDA);
-      
-      if (!accountInfo) return [];
-      
-      // Deserialize account data
-      // This is simplified - you'd use proper deserialization
-      return [
-        { videoId: 1, totalRevenue: new BN(1000), mintCount: 100 },
-        { videoId: 2, totalRevenue: new BN(800), mintCount: 80 },
-        { videoId: 3, totalRevenue: new BN(600), mintCount: 60 },
-      ];
-    } catch (error) {
-      console.error('Error fetching top videos:', error);
-      return [];
-    }
-  }
-
-  // Utility functions
-  async getBalance(publicKey: PublicKey): Promise<number> {
-    const balance = await this.connection.getBalance(publicKey);
-    return balance / LAMPORTS_PER_SOL;
-  }
-
-  async sendAndConfirmTransaction(
-    transaction: Transaction,
-    wallet: WalletContextState
-  ): Promise<string> {
-    if (!wallet.signTransaction) {
-      throw new Error('Wallet does not support transaction signing');
-    }
-
-    const { blockhash } = await this.connection.getLatestBlockhash();
-    transaction.recentBlockhash = blockhash;
-    transaction.feePayer = wallet.publicKey!;
-
-    const signedTransaction = await wallet.signTransaction(transaction);
-    const signature = await this.connection.sendRawTransaction(signedTransaction.serialize());
-    
-    await this.connection.confirmTransaction(signature, 'confirmed');
-    return signature;
-  }
-}
-
-// Create singleton instance
-export const solanaService = new SolanaService();
