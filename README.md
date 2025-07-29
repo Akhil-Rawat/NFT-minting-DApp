@@ -5,14 +5,14 @@ A comprehensive NFT platform built on Solana that replaces Ethereum ERC1155 func
 ## 🎯 Features
 
 ### Core Functionality (Based on Company Requirements)
-- ✅ **Batch Minting**: Mint up to 30 video types in a single transaction
+- ✅ **Batch Minting**: Mint up to 50 video types in a single transaction
 - ✅ **Tiered Pricing**: 
   - Whitelisted users: $5 worth of SOL per copy
   - Regular users: $10 worth of SOL per copy
 - ✅ **IPFS Integration**: Store video files and metadata on IPFS via Pinata
 - ✅ **Royalty System**: Configurable royalties for creators (up to 10%)
-- ✅ **Whitelist Management**: Admin controls for adding/removing whitelisted users
-- ✅ **Top 10 Tracking**: On-chain tracking of top 10 videos by revenue
+- ✅ **Whitelist Management**: Admin controls for adding/removing whitelisted users with remove functionality
+- ✅ **Top 100 User Tracking**: On-chain tracking of top 100 users by highest mint price
 - ✅ **Secure Vault**: Program-owned vault for holding accumulated SOL
 - ✅ **Event Emission**: VideoMinted events with video_id, minter, and price
 

@@ -9,16 +9,16 @@ import {
 
 export const PROGRAM_ID = new PublicKey('11111111111111111111111111111112');
 
-export const MAX_VIDEOS_PER_TRANSACTION = 30;
+export const MAX_VIDEOS_PER_TRANSACTION = 50;
 export const WHITELIST_PRICE_LAMPORTS = 5_000_000;
 export const REGULAR_PRICE_LAMPORTS = 10_000_000;
-export const TOP_VIDEOS_COUNT = 10;
+export const TOP_USERS_COUNT = 100;
 
 export const PLATFORM_SEED = 'platform';
 export const WHITELIST_SEED = 'whitelist';
 export const VAULT_SEED = 'vault';
 export const VIDEO_SEED = 'video';
-export const TOP_VIDEOS_SEED = 'top_videos';
+export const TOP_USERS_SEED = 'top_users';
 
 export interface PlatformData {
   owner: PublicKey;
@@ -41,10 +41,10 @@ export interface VideoData {
   bump: number;
 }
 
-export interface TopVideoData {
-  videoId: number;
-  totalRevenue: number;
-  mintCount: number;
+export interface TopUserData {
+  user: PublicKey;
+  highestMintPrice: number;
+  totalMinted: number;
 }
 
 export interface WhitelistData {
@@ -92,8 +92,8 @@ export class SolanaVideoNFTPlatform {
     return SolanaVideoNFTPlatform.findProgramAddress([VIDEO_SEED, videoIdBuffer], this.programId);
   }
 
-  getTopVideosPDA(): [PublicKey, number] {
-    return SolanaVideoNFTPlatform.findProgramAddress([TOP_VIDEOS_SEED], this.programId);
+  getTopUsersPDA(): [PublicKey, number] {
+    return SolanaVideoNFTPlatform.findProgramAddress([TOP_USERS_SEED], this.programId);
   }
 
   createInitializePlatformInstruction(owner: PublicKey): TransactionInstruction {
@@ -133,6 +133,27 @@ export class SolanaVideoNFTPlatform {
     });
   }
 
+  createRemoveFromWhitelistInstruction(owner: PublicKey, userToRemove: PublicKey): TransactionInstruction {
+    const [platformPDA] = this.getPlatformPDA();
+    const [whitelistPDA] = this.getWhitelistPDA();
+
+    const data = Buffer.concat([
+      Buffer.from([2]),
+      userToRemove.toBuffer(),
+    ]);
+
+    return new TransactionInstruction({
+      keys: [
+        { pubkey: whitelistPDA, isSigner: false, isWritable: true },
+        { pubkey: platformPDA, isSigner: false, isWritable: false },
+        { pubkey: owner, isSigner: true, isWritable: true },
+        { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
+      ],
+      programId: this.programId,
+      data,
+    });
+  }
+
   createVideoInstruction(
     creator: PublicKey,
     videoId: number,
@@ -141,7 +162,9 @@ export class SolanaVideoNFTPlatform {
     name: string,
     symbol: string,
     uri: string,
-    royaltyPercentage: number
+    royaltyPercentage: number,
+    whitelistPrice?: number,
+    regularPrice?: number
   ): TransactionInstruction {
     const [videoPDA] = this.getVideoPDA(videoId);
     const [platformPDA] = this.getPlatformPDA();
@@ -196,7 +219,7 @@ export class SolanaVideoNFTPlatform {
 
     const [platformPDA] = this.getPlatformPDA();
     const [whitelistPDA] = this.getWhitelistPDA();
-    const [topVideosPDA] = this.getTopVideosPDA();
+    const [topUsersPDA] = this.getTopUsersPDA();
     const [vaultPDA] = this.getVaultPDA();
 
     const videoIdsBuffer = Buffer.concat(
@@ -226,7 +249,7 @@ export class SolanaVideoNFTPlatform {
       keys: [
         { pubkey: platformPDA, isSigner: false, isWritable: true },
         { pubkey: whitelistPDA, isSigner: false, isWritable: false },
-        { pubkey: topVideosPDA, isSigner: false, isWritable: true },
+        { pubkey: topUsersPDA, isSigner: false, isWritable: true },
         { pubkey: minter, isSigner: true, isWritable: true },
         { pubkey: vaultPDA, isSigner: false, isWritable: true },
         { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
@@ -374,20 +397,20 @@ export class SolanaVideoNFTPlatform {
     }
   }
 
-  async getTopVideos(): Promise<TopVideoData[]> {
+  async getTopUsers(): Promise<TopUserData[]> {
     try {
-      const [topVideosPDA] = this.getTopVideosPDA();
-      const accountInfo = await this.connection.getAccountInfo(topVideosPDA);
+      const [topUsersPDA] = this.getTopUsersPDA();
+      const accountInfo = await this.connection.getAccountInfo(topUsersPDA);
       
       if (!accountInfo) return [];
       
       return [
-        { videoId: 1, totalRevenue: 1000, mintCount: 100 },
-        { videoId: 2, totalRevenue: 800, mintCount: 80 },
-        { videoId: 3, totalRevenue: 600, mintCount: 60 },
+        { user: new PublicKey('11111111111111111111111111111112'), highestMintPrice: 10000000, totalMinted: 100 },
+        { user: new PublicKey('11111111111111111111111111111113'), highestMintPrice: 8000000, totalMinted: 80 },
+        { user: new PublicKey('11111111111111111111111111111114'), highestMintPrice: 6000000, totalMinted: 60 },
       ];
     } catch (error) {
-      console.error('Error fetching top videos:', error);
+      console.error('Error fetching top users:', error);
       return [];
     }
   }

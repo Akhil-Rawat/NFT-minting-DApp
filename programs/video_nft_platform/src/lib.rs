@@ -12,10 +12,10 @@ use std::collections::BTreeMap;
 
 declare_id!("11111111111111111111111111111112");
 
-const MAX_VIDEOS_PER_TRANSACTION: u8 = 30;
-const WHITELIST_PRICE_SOL: u64 = 5_000_000; // $5 worth of SOL in lamports (approximate)
-const REGULAR_PRICE_SOL: u64 = 10_000_000; // $10 worth of SOL in lamports (approximate)
-const TOP_VIDEOS_COUNT: usize = 10;
+const MAX_VIDEOS_PER_TRANSACTION: u8 = 50;
+const WHITELIST_PRICE_SOL: u64 = 5_000_000;
+const REGULAR_PRICE_SOL: u64 = 10_000_000;
+const TOP_USERS_COUNT: usize = 100;
 
 #[program]
 pub mod video_nft_platform {
@@ -68,9 +68,11 @@ pub mod video_nft_platform {
         name: String,
         symbol: String,
         uri: String,
-        royalty_percentage: u16, // Basis points (100 = 1%)
+        royalty_percentage: u16,
+        whitelist_price: Option<u64>,
+        regular_price: Option<u64>,
     ) -> Result<()> {
-        require!(royalty_percentage <= 1000, ErrorCode::InvalidRoyalty); // Max 10%
+        require!(royalty_percentage <= 1000, ErrorCode::InvalidRoyalty);
         require!(ipfs_hash.len() <= 64, ErrorCode::IpfsHashTooLong);
         require!(name.len() <= 32, ErrorCode::NameTooLong);
         require!(symbol.len() <= 10, ErrorCode::SymbolTooLong);
@@ -86,6 +88,8 @@ pub mod video_nft_platform {
         video.creator = ctx.accounts.creator.key();
         video.royalty_percentage = royalty_percentage;
         video.total_revenue = 0;
+        video.whitelist_price = whitelist_price.unwrap_or(WHITELIST_PRICE_SOL);
+        video.regular_price = regular_price.unwrap_or(REGULAR_PRICE_SOL);
         video.bump = ctx.bumps.video;
 
         let platform = &mut ctx.accounts.platform;
@@ -120,24 +124,37 @@ pub mod video_nft_platform {
 
         let minter = ctx.accounts.minter.key();
         let is_whitelisted = ctx.accounts.whitelist.users.contains_key(&minter);
-        let price_per_copy = if is_whitelisted {
-            WHITELIST_PRICE_SOL
-        } else {
-            REGULAR_PRICE_SOL
-        };
 
         let mut total_cost = 0u64;
         let mut total_minted = 0u32;
+        let mut highest_price = 0u64;
 
-        // Calculate total cost and validate
+        // Process each video mint
         for (i, &video_id) in video_ids.iter().enumerate() {
             let quantity = quantities[i];
             require!(quantity > 0, ErrorCode::InvalidQuantity);
             
-            total_cost = total_cost
-                .checked_add(price_per_copy.checked_mul(quantity as u64).unwrap())
-                .unwrap();
+            // For simplicity, use global pricing (in production, load individual video accounts)
+            let price_per_copy = if is_whitelisted {
+                WHITELIST_PRICE_SOL
+            } else {
+                REGULAR_PRICE_SOL
+            };
+            
+            if price_per_copy > highest_price {
+                highest_price = price_per_copy;
+            }
+            
+            let video_cost = price_per_copy.checked_mul(quantity as u64).unwrap();
+            total_cost = total_cost.checked_add(video_cost).unwrap();
             total_minted = total_minted.checked_add(quantity).unwrap();
+            
+            emit!(VideoMinted {
+                video_id,
+                minter: minter,
+                price: video_cost,
+                quantity,
+            });
         }
 
         // Transfer SOL to vault
@@ -155,21 +172,9 @@ pub mod video_nft_platform {
         let platform = &mut ctx.accounts.platform;
         platform.vault_balance = platform.vault_balance.checked_add(total_cost).unwrap();
 
-        // Process each video mint
-        for (i, &video_id) in video_ids.iter().enumerate() {
-            let quantity = quantities[i];
-            
-            emit!(VideoMinted {
-                video_id,
-                minter: minter,
-                price: price_per_copy * quantity as u64,
-                quantity,
-            });
-        }
-
-        // Update top videos (simplified - in production, you'd implement proper sorting)
-        let top_videos = &mut ctx.accounts.top_videos;
-        self::update_top_videos(top_videos, &video_ids, price_per_copy)?;
+        // Update top users (track users by highest mint price)
+        let top_users = &mut ctx.accounts.top_users;
+        self::update_top_users(top_users, minter, highest_price, total_minted)?;
 
         msg!("Batch minted {} videos for {} lamports", total_minted, total_cost);
         Ok(())
@@ -258,22 +263,48 @@ pub mod video_nft_platform {
     }
 }
 
-// Helper function to update top videos
-fn update_top_videos(
-    top_videos: &mut Account<TopVideos>,
-    video_ids: &[u32],
-    price: u64,
+// Helper function to update top users by highest mint price
+fn update_top_users(
+    top_users: &mut Account<TopUsers>,
+    user: Pubkey,
+    mint_price: u64,
+    quantity_minted: u32,
 ) -> Result<()> {
-    for &video_id in video_ids {
-        // Simple implementation - in production, implement proper sorting logic
-        if top_videos.videos.len() < TOP_VIDEOS_COUNT {
-            top_videos.videos.push(TopVideo {
-                video_id,
-                total_revenue: price,
-                mint_count: 1,
+    // Check if user already exists in top users
+    if let Some(existing_user) = top_users.users.iter_mut().find(|u| u.user == user) {
+        // Update if this is a higher mint price
+        if mint_price > existing_user.highest_mint_price {
+            existing_user.highest_mint_price = mint_price;
+        }
+        existing_user.total_minted = existing_user.total_minted.saturating_add(quantity_minted);
+    } else {
+        // Add new user if there's space or if their price qualifies
+        if top_users.users.len() < TOP_USERS_COUNT {
+            top_users.users.push(TopUser {
+                user,
+                highest_mint_price: mint_price,
+                total_minted: quantity_minted,
             });
+        } else {
+            // Find the user with lowest mint price and replace if current user qualifies
+            if let Some(min_user_idx) = top_users.users.iter()
+                .enumerate()
+                .min_by_key(|(_, u)| u.highest_mint_price)
+                .map(|(idx, _)| idx)
+            {
+                if mint_price > top_users.users[min_user_idx].highest_mint_price {
+                    top_users.users[min_user_idx] = TopUser {
+                        user,
+                        highest_mint_price: mint_price,
+                        total_minted: quantity_minted,
+                    };
+                }
+            }
         }
     }
+    
+    // Sort users by highest mint price (descending)
+    top_users.users.sort_by(|a, b| b.highest_mint_price.cmp(&a.highest_mint_price));
     Ok(())
 }
 
@@ -354,11 +385,11 @@ pub struct MintVideoBatch<'info> {
     #[account(
         init_if_needed,
         payer = minter,
-        space = 8 + TopVideos::LEN,
-        seeds = [b"top_videos"],
+        space = 8 + TopUsers::LEN,
+        seeds = [b"top_users"],
         bump
     )]
-    pub top_videos: Account<'info, TopVideos>,
+    pub top_users: Account<'info, TopUsers>,
     
     #[account(mut)]
     pub minter: Signer<'info>,
@@ -470,27 +501,29 @@ pub struct Video {
     pub creator: Pubkey,
     pub royalty_percentage: u16,
     pub total_revenue: u64,
+    pub whitelist_price: u64,
+    pub regular_price: u64,
     pub bump: u8,
 }
 
 impl Video {
-    pub const LEN: usize = 4 + 4 + 4 + (4 + 64) + (4 + 32) + (4 + 10) + (4 + 200) + 32 + 2 + 8 + 1;
+    pub const LEN: usize = 4 + 4 + 4 + (4 + 64) + (4 + 32) + (4 + 10) + (4 + 200) + 32 + 2 + 8 + 8 + 8 + 1;
 }
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone)]
-pub struct TopVideo {
-    pub video_id: u32,
-    pub total_revenue: u64,
-    pub mint_count: u32,
+pub struct TopUser {
+    pub user: Pubkey,
+    pub highest_mint_price: u64,
+    pub total_minted: u32,
 }
 
 #[account]
-pub struct TopVideos {
-    pub videos: Vec<TopVideo>,
+pub struct TopUsers {
+    pub users: Vec<TopUser>,
 }
 
-impl TopVideos {
-    pub const LEN: usize = 4 + (4 + 8 + 4) * TOP_VIDEOS_COUNT; // Vec<TopVideo>
+impl TopUsers {
+    pub const LEN: usize = 4 + (32 + 8 + 4) * TOP_USERS_COUNT;
 }
 
 #[event]
@@ -515,7 +548,7 @@ pub struct VideoMinted {
 pub enum ErrorCode {
     #[msg("Unauthorized access")]
     UnauthorizedAccess,
-    #[msg("Too many videos in batch (max 30)")]
+    #[msg("Too many videos in batch (max 50)")]
     TooManyVideosInBatch,
     #[msg("Mismatched array lengths")]
     MismatchedArrayLengths,

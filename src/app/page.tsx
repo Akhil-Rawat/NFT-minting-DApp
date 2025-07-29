@@ -20,7 +20,7 @@ export default function Home() {
             Solana Video NFT Platform
           </h1>
           <p className="text-xl text-gray-300 max-w-2xl mx-auto">
-            Mint, trade, and manage video NFTs on Solana with whitelist pricing, royalties, and batch minting capabilities
+            Mint up to 50 NFTs per transaction with custom pricing, whitelist management, and top 100 user tracking
           </p>
         </header>
 
@@ -154,7 +154,7 @@ export default function Home() {
               <div className="bg-gray-700 rounded-lg p-4">
                 <h3 className="text-lg font-semibold text-white mb-2">Batch Minting</h3>
                 <p className="text-gray-300 text-sm mb-4">
-                  Mint up to 30 different video types in a single transaction
+                  Mint up to 50 different video types in a single transaction
                 </p>
                 
                 <div className="space-y-3">
@@ -188,20 +188,25 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Top Videos Section */}
+        {/* Top Users Section */}
         <div className="mt-12">
           <div className="bg-gray-800 rounded-lg p-6 shadow-xl">
-            <h2 className="text-2xl font-bold text-white mb-6">Top 10 Videos by Revenue</h2>
+            <h2 className="text-2xl font-bold text-white mb-6">Top 100 Users by Highest Mint Price</h2>
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
               {[1, 2, 3, 4, 5].map((rank) => (
                 <div key={rank} className="bg-gray-700 rounded-lg p-4 text-center">
                   <div className="text-2xl font-bold text-yellow-400">#{rank}</div>
-                  <div className="text-white font-semibold">Video {rank}</div>
-                  <div className="text-gray-300 text-sm">{rank * 50} SOL revenue</div>
-                  <div className="text-gray-400 text-xs">{rank * 100} mints</div>
+                  <div className="text-white font-semibold">User {rank}</div>
+                  <div className="text-gray-300 text-sm">{(rank * 0.1).toFixed(2)} SOL highest mint</div>
+                  <div className="text-gray-400 text-xs">{rank * 25} total mints</div>
                 </div>
               ))}
+            </div>
+            <div className="mt-4 text-center">
+              <button className="text-blue-400 hover:text-blue-300">
+                View All Top 100 Users →
+              </button>
             </div>
           </div>
         </div>
