@@ -1,33 +1,82 @@
-# Solana Video NFT Platform
+# 🎬 Solana Video NFT Platform
 
-A comprehensive NFT platform built on Solana that replaces Ethereum ERC1155 functionality with enhanced features including batch minting, whitelist pricing, royalties, and IPFS integration via Pinata.
+A comprehensive NFT platform built on Solana that replaces Ethereum ERC1155 functionality with enhanced features for video NFT minting and management.
 
-## 🎯 Features
+## � Features
 
-### Core Functionality (Based on Company Requirements)
-- ✅ **Batch Minting**: Mint up to 50 video types in a single transaction
-- ✅ **Tiered Pricing**: 
-  - Whitelisted users: $5 worth of SOL per copy
-  - Regular users: $10 worth of SOL per copy
-- ✅ **IPFS Integration**: Store video files and metadata on IPFS via Pinata
-- ✅ **Royalty System**: Configurable royalties for creators (up to 10%)
-- ✅ **Whitelist Management**: Admin controls for adding/removing whitelisted users with remove functionality
-- ✅ **Top 100 User Tracking**: On-chain tracking of top 100 users by highest mint price
-- ✅ **Secure Vault**: Program-owned vault for holding accumulated SOL
-- ✅ **Event Emission**: VideoMinted events with video_id, minter, and price
+- **Batch Minting**: Mint up to 50 NFTs per transaction
+- **Tiered Pricing**: Custom pricing for whitelisted and regular users  
+- **Top 100 Users**: On-chain leaderboard tracking users by highest mint price
+- **Royalty System**: Built-in creator royalties (max 10%)
+- **IPFS Storage**: Decentralized video storage via Pinata integration
+- **Whitelist Management**: Admin-controlled user access
+- **Security**: Program-owned vault, PDA-based accounts, comprehensive validation
 
-### Security Features
-- ✅ **Owner-only functions**: Whitelist management and fund withdrawal
-- ✅ **Supply limits**: Each video respects its defined maximum supply
-- ✅ **Input validation**: Comprehensive validation for all parameters
-- ✅ **PDA-based accounts**: Deterministic account generation for security
+## 🚀 Quick Start - Testnet Demo
 
-## 🛠 Tech Stack
+### Prerequisites
 
-### Backend (Solana Program)
-- **Rust** with **Anchor Framework**
-- **Solana Program Library (SPL)**
-- **Metaplex Token Metadata**
+- [Node.js](https://nodejs.org/) v18+
+- [Rust](https://rustup.rs/)
+- [Solana CLI](https://docs.solana.com/cli/install-solana-cli-tools)
+- [Anchor Framework](https://www.anchor-lang.com/docs/installation)
+- Solana wallet (Phantom, Solflare, etc.)
+
+### 1. Clone & Setup
+
+```bash
+git clone https://github.com/YouthSpire/NFT-MINT.git
+cd NFT-MINT
+git checkout solana-video-nft-platform
+npm install
+```
+
+### 2. Quick Deploy (Windows)
+
+```bash
+# Run the automated deployment script
+.\scripts\deploy.bat
+```
+
+### 3. Quick Deploy (Linux/Mac)
+
+```bash
+# Make script executable
+chmod +x scripts/deploy.sh
+
+# Run deployment
+./scripts/deploy.sh
+```
+
+### 4. Configure Pinata (Required)
+
+1. Create account at [pinata.cloud](https://pinata.cloud)
+2. Get API keys from your dashboard
+3. Copy `.env.example` to `.env.local`
+4. Add your Pinata credentials:
+
+```env
+NEXT_PUBLIC_PINATA_API_KEY=your_api_key_here
+NEXT_PUBLIC_PINATA_SECRET=your_secret_key_here
+```
+
+### 5. Start the Demo
+
+```bash
+npm run dev
+```
+
+Visit `http://localhost:3000` and:
+
+1. **Connect Wallet** (set to Devnet)
+2. **Initialize Platform** 
+3. **Upload Video** to IPFS
+4. **Create Video NFT** with custom pricing
+5. **Test Features** like batch minting and pricing tiers
+
+## 📖 Detailed Setup Guide
+
+For complete deployment instructions, see [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md)
 - **Program Derived Addresses (PDAs)**
 
 ### Frontend

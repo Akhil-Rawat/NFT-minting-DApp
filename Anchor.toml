@@ -17,7 +17,7 @@ video_nft_platform = "11111111111111111111111111111112"
 url = "https://api.apr.dev"
 
 [provider]
-cluster = "localnet"
+cluster = "devnet"
 wallet = "~/.config/solana/id.json"
 
 [scripts]
