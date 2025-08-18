@@ -5,7 +5,7 @@ A comprehensive NFT platform built on Solana that replaces Ethereum ERC1155 func
 ## � Features
 
 - **Batch Minting**: Mint up to 50 NFTs per transaction
-- **Tiered Pricing**: Custom pricing for whitelisted and regular users  
+- **Tiered Pricing**: Custom pricing for whitelisted and regular users
 - **Top 100 Users**: On-chain leaderboard tracking users by highest mint price
 - **Royalty System**: Built-in creator royalties (max 10%)
 - **IPFS Storage**: Decentralized video storage via Pinata integration
@@ -69,7 +69,7 @@ npm run dev
 Visit `http://localhost:3000` and:
 
 1. **Connect Wallet** (set to Devnet)
-2. **Initialize Platform** 
+2. **Initialize Platform**
 3. **Upload Video** to IPFS
 4. **Create Video NFT** with custom pricing
 5. **Test Features** like batch minting and pricing tiers
@@ -77,15 +77,18 @@ Visit `http://localhost:3000` and:
 ## 📖 Detailed Setup Guide
 
 For complete deployment instructions, see [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md)
+
 - **Program Derived Addresses (PDAs)**
 
 ### Frontend
+
 - **Next.js 14** with **TypeScript**
 - **Tailwind CSS** for styling
 - **@solana/wallet-adapter** for wallet integration
 - **@coral-xyz/anchor** for program interaction
 
 ### Infrastructure
+
 - **Pinata** for IPFS storage
 - **Solana Devnet/Mainnet**
 
@@ -203,27 +206,30 @@ RustIntegration/
 #### 1. Creating a Video NFT
 
 ```typescript
-import { solanaService } from '@/utils/solana';
-import { uploadVideoToIPFS, createAndUploadMetadata } from '@/utils/pinata';
+import { solanaService } from "@/utils/solana";
+import { uploadVideoToIPFS, createAndUploadMetadata } from "@/utils/pinata";
 
 // Upload video to IPFS
 const videoUrl = await uploadVideoToIPFS(videoFile, pinataConfig);
 
 // Create and upload metadata
-const metadataUrl = await createAndUploadMetadata({
-  name: 'Epic Adventure Video',
-  description: 'An amazing adventure video NFT',
-  videoUrl,
-  creator: wallet.publicKey.toString(),
-  royaltyPercentage: 5
-}, pinataConfig);
+const metadataUrl = await createAndUploadMetadata(
+  {
+    name: "Epic Adventure Video",
+    description: "An amazing adventure video NFT",
+    videoUrl,
+    creator: wallet.publicKey.toString(),
+    royaltyPercentage: 5,
+  },
+  pinataConfig
+);
 
 // Create video on-chain
 const transaction = await solanaService.createVideo(
   wallet,
   videoId,
   maxSupply,
-  videoUrl.split('/').pop(), // IPFS hash
+  videoUrl.split("/").pop(), // IPFS hash
   name,
   symbol,
   metadataUrl,
@@ -253,10 +259,7 @@ await solanaService.sendAndConfirmTransaction(transaction, wallet);
 
 ```typescript
 // Add user to whitelist
-const transaction = await solanaService.addToWhitelist(
-  wallet,
-  userPublicKey
-);
+const transaction = await solanaService.addToWhitelist(wallet, userPublicKey);
 
 await solanaService.sendAndConfirmTransaction(transaction, wallet);
 ```
@@ -323,22 +326,26 @@ npm test
 ## 📊 Program Accounts
 
 ### Platform Account
+
 - Owner public key
 - Total videos count
 - Vault balance
 - Bump seed
 
 ### Video Account
+
 - Video ID and metadata
 - Supply information
 - Creator and royalty data
 - Revenue tracking
 
 ### Whitelist Account
+
 - Map of whitelisted users
 - PDA-based for security
 
 ### Top Videos Account
+
 - Array of top 10 videos
 - Sorted by total revenue
 
@@ -376,13 +383,13 @@ npm test
 
 ### Key Differences from ERC1155
 
-| Feature | ERC1155 | Solana Implementation |
-|---------|---------|----------------------|
-| Batch Operations | `safeBatchTransferFrom` | `mint_video_batch` |
-| Metadata | Token URI | IPFS hash + metadata |
-| Royalties | EIP-2981 | Built-in royalty system |
-| Gas Fees | ETH gas | SOL transaction fees |
-| Storage | On-chain expensive | IPFS + on-chain refs |
+| Feature          | ERC1155                 | Solana Implementation   |
+| ---------------- | ----------------------- | ----------------------- |
+| Batch Operations | `safeBatchTransferFrom` | `mint_video_batch`      |
+| Metadata         | Token URI               | IPFS hash + metadata    |
+| Royalties        | EIP-2981                | Built-in royalty system |
+| Gas Fees         | ETH gas                 | SOL transaction fees    |
+| Storage          | On-chain expensive      | IPFS + on-chain refs    |
 
 ## 🚀 Deployment to Mainnet
 

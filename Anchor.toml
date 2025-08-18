@@ -1,17 +1,18 @@
 [toolchain]
+anchor_version = "0.31.1"
 
 [features]
 resolution = true
 skip-lint = false
 
 [programs.localnet]
-video_nft_platform = "11111111111111111111111111111112"
+video_nft_platform = "AXdP13bz3bex58ApMbUhwBtXgNE4fL3kLRdHinie1V7N"
 
 [programs.devnet]
-video_nft_platform = "11111111111111111111111111111112"
+video_nft_platform = "AXdP13bz3bex58ApMbUhwBtXgNE4fL3kLRdHinie1V7N"
 
 [programs.mainnet]
-video_nft_platform = "11111111111111111111111111111112"
+video_nft_platform = "AXdP13bz3bex58ApMbUhwBtXgNE4fL3kLRdHinie1V7N"
 
 [registry]
 url = "https://api.apr.dev"
