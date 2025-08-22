@@ -1,18 +1,79 @@
-# 🎬 Solana Video NFT Platform
+# 🎬 YouthSpire NFT Platform
 
-A comprehensive NFT platform built on Solana that replaces Ethereum ERC1155 functionality with enhanced features for video NFT minting and management.
+A comprehensive Solana-based NFT platform built with Anchor framework, featuring educational card minting with tiered pricing, whitelist management, and Metaplex Core integration.
 
-## � Features
+## ✨ Features
 
-- **Batch Minting**: Mint up to 50 NFTs per transaction
-- **Tiered Pricing**: Custom pricing for whitelisted and regular users
-- **Top 100 Users**: On-chain leaderboard tracking users by highest mint price
-- **Royalty System**: Built-in creator royalties (max 10%)
-- **IPFS Storage**: Decentralized video storage via Pinata integration
-- **Whitelist Management**: Admin-controlled user access
-- **Security**: Program-owned vault, PDA-based accounts, comprehensive validation
+- **Educational Card Collection**: 10 unique cards with IPFS metadata and rarity system
+- **Tiered Pricing**: $5 USD for whitelisted users, $10 USD for regular users  
+- **Whitelist Management**: Admin-controlled user access with add/remove functionality
+- **Multiple Minting Options**: Core NFTs, SPL tokens, and batch minting (1-30 NFTs)
+- **Royalty System**: Built-in 5% creator royalties
+- **Vault System**: Secure SOL collection with admin withdrawal
+- **Real IPFS Storage**: Pinata integration for decentralized metadata
+- **Production Ready**: Deployed and tested on Solana devnet
 
-## 🚀 Quick Start - Testnet Demo
+## 🚀 One-Click Setup (No Dependencies Required!)
+
+### For Linux/macOS Users:
+```bash
+# Clone the repository
+git clone https://github.com/YouthSpire/NFT-MINT.git
+cd NFT-MINT
+
+# Run automated setup (installs everything automatically)
+chmod +x setup.sh
+./setup.sh
+
+# Start the application
+npm run dev
+```
+
+### For Windows Users:
+```cmd
+# Clone the repository
+git clone https://github.com/YouthSpire/NFT-MINT.git
+cd NFT-MINT
+
+# Run automated setup (installs everything automatically)
+setup.bat
+
+# Start the application
+npm run dev
+```
+
+**That's it!** The setup script automatically installs:
+- Node.js (if not present)
+- Rust & Cargo
+- Solana CLI tools
+- Anchor Framework
+- Project dependencies
+- Solana devnet configuration
+- Environment setup
+
+## 🎯 Quick Demo
+
+## 🎯 Quick Demo
+
+After setup completes, you'll have:
+
+1. **Live NFT Platform** running at `http://localhost:3000`
+2. **10 Educational Cards** ready to mint:
+   - Young Card (Ultra Rare) - 2% chance
+   - Opportunity & Resilience Cards (Rare) - 5% each  
+   - Empowerment Card (Epic) - 3% chance
+   - 6 Common Cards - 85% total chance
+3. **Solana Wallet Integration** (Phantom, Solflare, etc.)
+4. **Devnet SOL** automatically airdropped to your wallet
+
+## 🎮 How to Use
+
+1. **Connect Wallet**: Click "Connect Wallet" and approve connection
+2. **Get Devnet SOL**: Visit [Solana Faucet](https://faucet.solana.com/) if needed
+3. **Mint NFTs**: Choose quantity (1-10) and click "Mint NFT"
+4. **View Collection**: Your NFTs appear in connected wallet
+
+## 🛠️ Manual Setup (If Automated Setup Fails)
 
 ### Prerequisites
 

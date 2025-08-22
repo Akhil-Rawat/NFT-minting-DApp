@@ -7,7 +7,7 @@ import {
   TransactionInstruction,
 } from "@solana/web3.js";
 
-export const PROGRAM_ID = new PublicKey("224jDxNMoFFJXd1DMsAvCwGDPrGxjuq1GURM2rNrQh7p");
+export const PROGRAM_ID = new PublicKey("B5do8wiuarKGT7SdqRi9m9VrwTaBwwMKqZh2V1FcWBNa");
 
 export const MAX_VIDEOS_PER_TRANSACTION = 50;
 export const WHITELIST_PRICE_LAMPORTS = 5_000_000;
@@ -473,16 +473,17 @@ export class SolanaVideoNFTPlatform {
 }
 
 export function createSolanaVideoNFTPlatform(
-  rpcUrl: string = "https://api.devnet.solana.com"
+  rpcUrl: string = "http://localhost:8899"
 ): SolanaVideoNFTPlatform {
   const connection = new Connection(rpcUrl, "confirmed");
   return new SolanaVideoNFTPlatform(connection);
 }
 
 export function createConnection(
-  network: "devnet" | "testnet" | "mainnet-beta" = "devnet"
+  network: "localhost" | "devnet" | "testnet" | "mainnet-beta" = "localhost"
 ): Connection {
   const endpoints = {
+    localhost: "http://localhost:8899",
     devnet: "https://api.devnet.solana.com",
     testnet: "https://api.testnet.solana.com",
     "mainnet-beta": "https://api.mainnet-beta.solana.com",

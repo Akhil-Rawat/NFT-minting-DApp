@@ -6,13 +6,13 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
-video_nft_platform = "AXdP13bz3bex58ApMbUhwBtXgNE4fL3kLRdHinie1V7N"
+video_nft_platform = "HA8jSaA3jG3rQo87vo8sRVyVSG9PeSLZnnJP9aosfERd"
 
 [programs.devnet]
-video_nft_platform = "AXdP13bz3bex58ApMbUhwBtXgNE4fL3kLRdHinie1V7N"
+video_nft_platform = "HA8jSaA3jG3rQo87vo8sRVyVSG9PeSLZnnJP9aosfERd"
 
 [programs.mainnet]
-video_nft_platform = "AXdP13bz3bex58ApMbUhwBtXgNE4fL3kLRdHinie1V7N"
+video_nft_platform = "HA8jSaA3jG3rQo87vo8sRVyVSG9PeSLZnnJP9aosfERd"
 
 [registry]
 url = "https://api.apr.dev"

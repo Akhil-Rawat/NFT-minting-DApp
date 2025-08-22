@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  youthspire-nft-platform:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - NEXT_PUBLIC_SOLANA_NETWORK=devnet
+      - NEXT_PUBLIC_SOLANA_RPC_ENDPOINT=https://api.devnet.solana.com
+      - NEXT_PUBLIC_PROGRAM_ID=B5do8wiuarKGT7SdqRi9m9VrwTaBwwMKqZh2V1FcWBNa
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - solana-config:/root/.config/solana
+    stdin_open: true
+    tty: true
+    restart: unless-stopped
+
+volumes:
+  solana-config:
